@@ -1,0 +1,114 @@
+<Window x:Class="PriceChecker.CaptureWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PoE2 Price Checker" Width="440" SizeToContent="Height"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14"
+        UseLayoutRounding="True" Background="{DynamicResource Surface}"
+        Foreground="{DynamicResource TextBrush}">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Surface" Color="#151922" />
+        <SolidColorBrush x:Key="Card" Color="#1D2330" />
+        <SolidColorBrush x:Key="Outline" Color="#3D475B" />
+        <SolidColorBrush x:Key="TextBrush" Color="#F2F4F8" />
+        <SolidColorBrush x:Key="Secondary" Color="#B9C2D3" />
+        <SolidColorBrush x:Key="Accent" Color="#F3C786" />
+        <SolidColorBrush x:Key="ActionText" Color="#201913" />
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource Card}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Outline}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Frame" CornerRadius="6" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Frame" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource TextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Frame" Property="Opacity" Value="0.7" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Outline}" BorderThickness="1">
+        <StackPanel>
+            <Border BorderBrush="{DynamicResource Outline}" BorderThickness="0,0,0,1" Padding="22,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Background="Transparent" MouseLeftButtonDown="DragHeader">
+                        <TextBlock Text="PoE2 Price Checker" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </Border>
+                    <Border Grid.Column="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Outline}"
+                            BorderThickness="1" CornerRadius="5" Padding="8,3" Margin="0,0,10,0" VerticalAlignment="Center">
+                        <TextBlock Text="Shift+E" FontSize="12" Foreground="{DynamicResource Secondary}" />
+                    </Border>
+                    <Button Grid.Column="2" x:Name="CloseButton" Width="34" Height="32" Padding="0"
+                            Content="×" FontSize="19" AutomationProperties.Name="Close" ToolTip="Close (Esc)"
+                            Click="CloseClicked" KeyboardNavigation.TabIndex="4" />
+                </Grid>
+            </Border>
+
+            <StackPanel Margin="22,21,22,22">
+                <TextBlock x:Name="ResultTitle" FontSize="27" FontWeight="SemiBold" TextWrapping="Wrap"
+                           AutomationProperties.HeadingLevel="Level1" />
+                <TextBlock x:Name="ResultDetail" Foreground="{DynamicResource Secondary}" FontSize="14"
+                           Margin="0,5,0,0" TextWrapping="Wrap" />
+                <TextBlock x:Name="CaptureNote" Foreground="{DynamicResource Accent}" TextWrapping="Wrap"
+                           Margin="0,9,0,0" Visibility="Collapsed" />
+
+                <StackPanel Margin="0,19,0,0">
+                    <Label Content="Trade league" Target="{Binding ElementName=LeaguePicker}" Padding="0"
+                           Foreground="{DynamicResource Secondary}" FontSize="13" Margin="0,0,0,5" />
+                    <DockPanel LastChildFill="True">
+                        <Button x:Name="RetryButton" DockPanel.Dock="Right" Content="Retry" Margin="8,0,0,0"
+                                Click="RetryClicked" Visibility="Collapsed" KeyboardNavigation.TabIndex="1" />
+                        <ComboBox x:Name="LeaguePicker" MinHeight="34" MaxDropDownHeight="220" DisplayMemberPath="Value"
+                                  Background="{DynamicResource Card}" Foreground="{DynamicResource TextBrush}"
+                                  BorderBrush="{DynamicResource Outline}" HorizontalContentAlignment="Stretch"
+                                  IsEnabled="False" SelectionChanged="LeagueChanged" KeyboardNavigation.TabIndex="0" />
+                    </DockPanel>
+                    <TextBlock x:Name="LeagueStatus" Margin="0,5,0,0" Foreground="{DynamicResource Secondary}"
+                               Text="Loading leagues…" TextWrapping="Wrap" FontSize="12" />
+                </StackPanel>
+
+                <Border x:Name="EstimateCard" Margin="0,16,0,0" Padding="14,12" CornerRadius="8"
+                        Background="{DynamicResource Card}" BorderBrush="{DynamicResource Outline}" BorderThickness="1"
+                        Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="Market estimate" FontSize="13" Foreground="{DynamicResource Secondary}" />
+                        <TextBlock x:Name="EstimateValue" Margin="0,3,0,0" FontSize="22" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Accent}" TextWrapping="Wrap"
+                                   AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock x:Name="EstimateDetail" Margin="0,5,0,0" FontSize="12"
+                                   Foreground="{DynamicResource Secondary}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <WrapPanel Margin="0,18,0,0">
+                    <Button x:Name="MarketButton" Content="Open official trade" Padding="12,6" MinHeight="34"
+                            Background="{DynamicResource Accent}" Foreground="{DynamicResource ActionText}"
+                            FontWeight="SemiBold" Click="OpenMarketClicked" KeyboardNavigation.TabIndex="2" />
+                    <Button x:Name="CopyButton" Content="Copy item name" Padding="12,6" MinHeight="34"
+                            Margin="8,0,0,0" Click="CopyItemClicked" Visibility="Collapsed" KeyboardNavigation.TabIndex="3" />
+                </WrapPanel>
+                <TextBlock x:Name="ActionStatus" Margin="0,8,0,0" Foreground="{DynamicResource Secondary}"
+                           TextWrapping="Wrap" FontSize="12" Visibility="Collapsed" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
